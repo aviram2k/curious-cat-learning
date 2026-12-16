@@ -120,6 +120,7 @@ namespace Education2k
                 ScrollChecks();
                 FeedbackChecks(temp);
                 PrintingChecks(temp);
+                CodexModelChecks(temp);
                 UpdateChecks(temp);
                 AutomaticUpdateChecks(temp);
                 report.Add("\n" + report.Count + " checks passed. No sample student data was modified.");

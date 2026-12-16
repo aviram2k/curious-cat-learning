@@ -42,9 +42,6 @@ namespace Education2k
         Attempt attempt;
         bool rendering;
         bool dirty;
-        bool checking;
-        bool ready;
-        string connectionError;
         bool inQuestion;
         bool scrollToHint;
         Button historyButton;
@@ -103,7 +100,8 @@ namespace Education2k
         static void Gap(Panel panel, int height = 14) { panel.Children.Add(new Border { Height = height }); }
         public MainWindow(Store store, string previewMode = null)
         {
-            this.store = store; codex = new CodexClient(store.Root); service = new ExamService(store, codex); drafts = new ExamDrafts(store); wizardDemo = previewMode == "new-exam";
+            this.store = store; connectionPreview = previewMode != null;
+            codex = new CodexClient(store.Root, connectionPreview); service = new ExamService(store, codex); drafts = new ExamDrafts(store); wizardDemo = previewMode == "new-exam";
             printService = new PrintExamService(store); printDemo = previewMode == "print" || previewMode == "print-ready";
             updateDemo = previewMode == "app-update";
             Title = AppInfo.Name + " | " + AppInfo.Slogan; Width = 1180; Height = 840; MinWidth = 860; MinHeight = 620;
@@ -149,7 +147,7 @@ namespace Education2k
             var home = HeaderButton("המסך הראשי", delegate { if (student != null) { Save(); ShowModes(); } else ShowLogin(); }, "חוזרים לבחירת מבחן, תרגול או למידה.\nהעבודה שכבר עשית נשמרת,\nומכאן בוחרים איך להמשיך."); tools.Children.Add(home);
             var addExamHelp = HeaderButton("הוסף מבחן חדש", ShowAddExamWizard, "מוסיפים נושא חדש לתרגול בתוכנה.\nכותבים תיאור קצר ומצרפים חומרי לימוד.\nבסיום נוצר המבחן הראשון לתלמידים.", 14); tools.Children.Add(addExamHelp);
             tools.Children.Add(HeaderButton("צור מבחן PDF", ShowPrintExam, "מכינים מבחן שאפשר להדפיס או לשמור.\nמוסיפים שם, כיתה, בית ספר וחומרי לימוד.\nבקובץ יש מקום לתשובות וגם דפי פתרונות."));
-            var connectButton = HeaderButton("פרטי החיבור", ShowConnection, "כאן בודקים את החיבור ל־Codex.\nאפשר להתחבר לחשבון ChatGPT\nולבדוק שוב את החיבור כשמשהו לא עובד."); tools.Children.Add(connectButton);
+            var connectButton = HeaderButton("חיבור והגדרות", ShowConnection, "כאן בוחרים מודל ורמת חשיבה למבחנים.\nאפשר להתחבר לחשבון ChatGPT\nולבדוק את החיבור ל־Codex."); tools.Children.Add(connectButton);
             Grid.SetColumn(tools, 2); header.Children.Add(tools); layout.Children.Add(header);
             InitializeUpdateBanner(layout);
             var scroll = new ScrollViewer { Content = body, Padding = new Thickness(32, 12, 32, 30) }; scroller = scroll;
@@ -158,7 +156,8 @@ namespace Education2k
             Grid.SetRow(scroll, 2); layout.Children.Add(scroll);
             var footer = new DockPanel { Margin = new Thickness(34, 10, 34, 14) };
             identity.FontSize = 13; identity.Foreground = Brush("#596F76"); DockPanel.SetDock(identity, Dock.Right); footer.Children.Add(identity);
-            connection.Text = "● בודק חיבור ל־Codex…"; connection.FontSize = 13; connection.Foreground = Brush("#6B6D45"); connection.Margin = new Thickness(0); connection.VerticalAlignment = VerticalAlignment.Center;
+            connection.FontSize = 13; connection.Margin = new Thickness(0); connection.VerticalAlignment = VerticalAlignment.Center;
+            RefreshConnectionStatus();
             footer.Children.Add(connection); Grid.SetRow(footer, 2); shell.Children.Add(footer);
             Grid.SetRow(layout, 1); shell.Children.Add(layout);
             notice.Background = Brush("#E6F2E9"); notice.BorderBrush = Brush("#BCD9C2"); notice.BorderThickness = new Thickness(1); notice.CornerRadius = new CornerRadius(14);
@@ -181,6 +180,7 @@ namespace Education2k
             Loaded += async delegate {
                 if (previewMode != null)
                 {
+                    if (previewMode == "model-settings") { ShowConnection(); return; }
                     if (previewMode == "app-update") { identity.Text = "בדיקת עדכון · נתונים סינתטיים"; connection.Text = "● תצוגת בדיקה · ללא פנייה לרשת"; appUpdates = Tests.UpdatePreviewService(store.Root); CheckApplicationUpdates(); return; }
                     if (previewMode == "print-ready") { identity.Text = "בדיקת PDF · חומר סינתטי"; connection.Text = "● תצוגת בדיקה · ללא פנייה ל־Codex"; Run("מכינים קובץ PDF לבדיקה…", async ct => { ShowPrintReady(await Tests.PrintReadyPreview(store, ct)); }, "pdf"); return; }
                     if (printDemo) { identity.Text = "בדיקת מבחן PDF · מודל מדומה"; connection.Text = "● תצוגת בדיקה · ללא פנייה ל־Codex"; ShowPrintExam(); return; }
@@ -274,26 +274,6 @@ namespace Education2k
             FlushPrintDraft();
             if (student != null && attempt != null) store.Save(student, attempt);
             dirty = false;
-        }
-        async Task CheckConnection()
-        {
-            if (checking) return;
-            checking = true; ready = false; connection.Text = "● בודק חיבור ל־Codex…"; connection.Foreground = Brush("#6B6D45");
-            try { await codex.Check(lifetime.Token); ready = true; connection.Text = "● מחובר ל־Codex"; connection.Foreground = Brush("#176F65"); }
-            catch (Exception e) { connectionError = e.Message; connection.Text = "● החיבור אינו זמין"; connection.Foreground = Brush("#98543E"); }
-            finally { checking = false; }
-        }
-        void ShowConnection()
-        {
-            Save(); Action back = currentPage;
-            Page("החיבור למורה החכם", "יצירת מבחנים ובדיקת תשובות נעשות באמצעות Codex וחשבון ChatGPT במחשב הזה.", ShowConnection);
-            var p = Panel(); p.Children.Add(Text(ready ? "החיבור נבדק בהצלחה." : "אם עדיין לא התחברת, יש ללחוץ על התחברות ולהשלים את התהליך בחלון הדפדפן שייפתח.", 21));
-            p.Children.Add(Text("אין צורך לכתוב הודעה בצ׳אט או להשאיר את חלון השיחה פתוח. נדרשים Codex מותקן, חשבון בעל גישה מתאימה וחיבור לאינטרנט. השימוש כפוף למכסה בחשבון.", 17));
-            p.Children.Add(Text("בעת יצירת מבחן נשלחים חומרי הלימוד למודל. בבדיקת תשובות נשלחים תוכן השאלה והתשובה, ללא שם התלמיד. המידע המקומי נשמר בתיקיות הפרויקט.", 15, "#596F76"));
-            if (!ready && !String.IsNullOrEmpty(connectionError)) p.Children.Add(new Expander { Header = "פרטי התקלה בחיבור", Content = Text(connectionError, 14), Margin = new Thickness(0, 10, 0, 16) });
-            p.Children.Add(Button("התחברות לחשבון ChatGPT", delegate { Run("ממתינים להשלמת ההתחברות בדפדפן…", async ct => { await codex.Login(ct); await CheckConnection(); }); }, true));
-            p.Children.Add(Button("בדיקת החיבור מחדש", async delegate { await CheckConnection(); }));
-            body.Children.Add(Card(p)); body.Children.Add(Button("חזרה", delegate { if (back != null) back(); else ShowLogin(); }));
         }
         void ShowLogin()
         {

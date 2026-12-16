@@ -26,7 +26,7 @@ privacy audit, Git publication and GitHub Release with a ZIP and SHA-256 checksu
 
 `VERSION_DATE` stores the version's update timestamp in `yyyy-MM-ddTHH:mm:sszzz` format, including its UTC offset. The build embeds the version, timestamp, product name, and slogan in the executable. A small fixed strip at the top shows the version, date, and time on all screens, including exam preparation. Launching or copying the app does not change this timestamp. The approved version update helper records publication time in the Asia/Jerusalem timezone. The connection status is displayed in the fixed bottom bar.
 
-תוכנת Windows מקומית למבחנים ולתרגול בעברית. לפתיחה לוחצים פעמיים על `Education2k.exe` שבתיקיית הפרויקט. אין צורך בשרת או במפתח API. נדרשים Windows עם ‎.NET Framework 4.8, חיבור לאינטרנט ו־Codex שמחובר לחשבון ChatGPT בעל גישה מתאימה. בתפריט **פרטי החיבור** ניתן להתחבר ולבדוק את החיבור מחדש. הבדיקה כוללת תגובה אמיתית מהמודל; סימון התחברות בלבד אינו נחשב לחיבור זמין.
+תוכנת Windows מקומית למבחנים ולתרגול בעברית. לפתיחה לוחצים פעמיים על `Education2k.exe` שבתיקיית הפרויקט. אין צורך בשרת או במפתח API. נדרשים Windows עם ‎.NET Framework 4.8, חיבור לאינטרנט ו־Codex שמחובר לחשבון ChatGPT בעל גישה מתאימה. בתפריט **חיבור והגדרות** ניתן להתחבר, לבחור מודל ורמת חשיבה ולבדוק את החיבור עם הבחירה הפעילה.
 
 ## שימוש
 
@@ -94,6 +94,8 @@ Codex רשאי לחפש חומר משלים ברשת ובאתרי משרד הח�
 ההישגים מציגים היסטוריה, הצלחה בניסיון הראשון ללא רמז ומוכנות לפי המבחן העצמאי האחרון. זו הערכת ביצוע בחומר שנבחן, לא אבחון של כושר הלמידה. רצוי לגבות את תיקיות **מבחנים** ו־**תלמידים** יחד.
 
 ## החיבור ל־Codex
+
+שורת החיבור מציגה את המודל ורמת החשיבה שמשמשים בפניות הבאות ל־Codex. כשהבחירה שונה מההמלצה, ההמלצה מוצגת לצדה בסוגריים. ב־**חיבור והגדרות** בוחרים מבין המודלים של Codex שתומכים בטקסט ובתמונות. רמות החשיבה משתנות לפי המודל. לחיצה על **שמירת ההגדרות** שומרת את הבחירה בקובץ המקומי `codex-model.json` ומפעילה בדיקת חיבור. הבחירה נטענת בכל פתיחה וחלה על יצירת מבחנים ובדיקת תשובות פתוחות בעתיד.
 
 מסך ההמתנה מציג את החתול המונפש, שלבים המבוססים על הפעולות בפועל (קריאה, בדיקת מקורות, יצירת שאלות, בדיקה ושמירה), זמן שחלף ומועד עדכון הפעילות האחרון. שלבים שאינם נדרשים בגרסה שמורה מסומנים בהתאם. „מה קורה עכשיו? — פריוויו הפעילות” מציג יומן בעברית. העדכונים נשמרים בזיכרון בלבד, ללא קובצי יומן או כפתור פתיחת יומן, ונמחקים מהתצוגה בסיום הפעולה.
 

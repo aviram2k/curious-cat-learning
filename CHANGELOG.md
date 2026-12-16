@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.8 - 2026-12-16
+
+- Choose a Codex model and reasoning level in Connection and Settings. The app
+  lists the compatible models and levels reported by Codex and recommends
+  GPT-6.2 Sol with Medium reasoning when available.
+- Save the choice locally and restore it on startup. It applies to future exam
+  creation, image analysis and open-answer grading requests.
+- The connection line shows the active model and reasoning level and displays
+  the recommendation in parentheses when the selection differs.
+
 ## 0.1.7 - 2026-11-26
 
 - Quiet daily GitHub checks and verified background downloads. An idle home-screen

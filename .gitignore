@@ -37,6 +37,7 @@
 **/_student.json*
 **/_generation.lock
 **/codex-location.txt
+**/codex-model.json
 **/Build/
 **/tmp/
 **/bin/

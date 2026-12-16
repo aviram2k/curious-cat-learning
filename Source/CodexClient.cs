@@ -15,7 +15,44 @@ namespace Education2k
     public class CodexClient : IVisualModelClient
     {
         private readonly string root;
-        public CodexClient(string root) { this.root = root; }
+        readonly Lazy<Task<CodexModels>> models;
+        volatile CodexModelChoice savedSelection;
+        volatile CodexModels catalog = CodexModels.Fallback;
+
+        public CodexClient(string root) : this(root, false) { }
+
+        internal CodexClient(string root, bool preview)
+        {
+            this.root = root;
+            savedSelection = CodexModels.Load(root);
+            models = new Lazy<Task<CodexModels>>(() => preview ? Task.FromResult(catalog) : ReadModels());
+        }
+
+        internal Task<CodexModels> ModelCatalog() { return models.Value; }
+        internal CodexModelChoice ModelSelection { get { return savedSelection ?? catalog.Recommendation; } }
+        internal CodexModelChoice ModelRecommendation { get { return catalog.Recommendation; } }
+
+        internal void SaveModelSelection(CodexModelChoice selection)
+        {
+            CodexModels.Save(root, selection);
+            savedSelection = selection;
+        }
+
+        async Task<CodexModels> ReadModels()
+        {
+            try
+            {
+                string json = await ProcessAsync("--no-daemon debug models", null, 12, CancellationToken.None).ConfigureAwait(false);
+                catalog = CodexModels.Parse(json);
+            }
+            catch (Exception e)
+            {
+                // Older or offline Codex installations can still use the model settings.
+                if (!(e is IOException || e is UnauthorizedAccessException || e is ArgumentException ||
+                    e is InvalidOperationException || e is TimeoutException || e is System.ComponentModel.Win32Exception)) throw;
+            }
+            return catalog;
+        }
         public static string Quote(string argument) { return "\"" + argument.Replace("\"", "\\\"") + "\""; }
         public static string Executable()
         {
@@ -124,12 +161,18 @@ namespace Education2k
         {
             var schemaFile = Path.Combine(root, "Schemas", schema + ".json");
             if (!File.Exists(schemaFile)) throw new FileNotFoundException("חסר קובץ הנדרש להפעלת התוכנה: " + schemaFile);
-            string args = "--no-daemon --ask-for-approval never " + (search ? "--search " : "") +
-                "exec --json --ignore-user-config --skip-git-repo-check --ephemeral --sandbox read-only --color never --output-schema " + Quote(schemaFile) +
-                (images == null ? "" : String.Concat(images.Select(path => " --image " + Quote(path)))) + " -";
-            string text = await ProcessAsync(args, prompt, timeoutSeconds, cancellation, true);
+            await ModelCatalog();
+            cancellation.ThrowIfCancellationRequested();
+            var selection = ModelSelection;
+            string text = await ProcessAsync(RequestArguments(selection, schemaFile, search, images), prompt, timeoutSeconds, cancellation, true);
             try { return Store.Json.Deserialize<T>(text); }
             catch (Exception e) { throw new InvalidOperationException("התקבלה תשובה שלא ניתן לקרוא מ־Codex. לא נשמר מבחן חלקי. אפשר לנסות שוב.", e); }
+        }
+        internal static string RequestArguments(CodexModelChoice selection, string schemaFile, bool search, System.Collections.Generic.IList<string> images)
+        {
+            return "--no-daemon --ask-for-approval never " + (search ? "--search " : "") +
+                "exec --json --ignore-user-config --skip-git-repo-check --ephemeral --sandbox read-only --color never" + selection.Arguments +
+                " --output-schema " + Quote(schemaFile) + (images == null ? "" : String.Concat(images.Select(path => " --image " + Quote(path)))) + " -";
         }
         public class Ping { public string Message; }
     }
