@@ -53,13 +53,14 @@ namespace Education2k
             versionCheckButton.MinHeight = 26;
             versionCheckButton.Margin = new Thickness(0);
             versionCheckButton.Padding = new Thickness(6, 2, 6, 2);
+            versionCheckButton.VerticalAlignment = VerticalAlignment.Center;
             versionCheckButton.Cursor = Cursors.Hand;
             versionCheckButton.ToolTip = "לחץ לעדכון";
             AutomationProperties.SetName(versionCheckButton, "בדיקת עדכונים · " + AppInfo.VersionLabel);
 
-            versionCheckStatus = Text("", 12, "#596F76");
-            versionCheckStatus.Margin = new Thickness(7, 0, 0, 0);
-            versionCheckStatus.VerticalAlignment = VerticalAlignment.Center;
+            versionCheckStatus = UpdateActionLabel("", 12);
+            versionCheckStatus.Foreground = Brush("#596F76");
+            versionCheckStatus.Margin = new Thickness(8, 0, 8, 0);
             versionCheckStatus.Visibility = Visibility.Collapsed;
             AutomationProperties.SetLiveSetting(versionCheckStatus, AutomationLiveSetting.Polite);
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(28, 3, 28, 0) };

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.10 - 2026-12-16
+
+- Align the manual update check status with the version text so both sit at the
+  same height while checking and when the result appears.
+
 ## 0.1.9 - 2026-12-16
 
 - Click the version line to check GitHub for updates immediately. The line
