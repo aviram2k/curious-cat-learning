@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11 - 2026-12-16
+
+- Clean up release build copies, extracted packages and superseded local ZIPs
+  after verifying the public GitHub download. Keep the latest verified package,
+  checksum and verification reports.
+
 ## 0.1.10 - 2026-12-16
 
 - Align the manual update check status with the version text so both sit at the

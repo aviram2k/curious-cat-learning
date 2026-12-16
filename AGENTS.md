@@ -57,6 +57,13 @@
 - Publish an annotated `vMAJOR.MINOR.PATCH` tag and a GitHub Release. Upload the
   Windows x64 ZIP and `SHA256SUMS.txt` to a draft, then publish after verifying
   the uploads. Verify the remote commit, tag, release and downloadable ZIP.
+- Keep release work files and the `published.json` and `public-download-verified.json`
+  receipts under `Build/Release-vMAJOR.MINOR.PATCH`. After verification, finish
+  each successful release by running `Tools/clean-release.ps1`. Recycle disposable
+  build copies, test artifacts created for the release, extracted packages and
+  superseded local release ZIPs. Keep the latest verified ZIP, its checksum and
+  verification reports. Preserve school materials, exams, student records,
+  drafts, settings and unrelated local files.
 - If a publication fails partway through, resume that same prepared version
   after resolving the cause; do not increment PATCH again for a retry.
 
