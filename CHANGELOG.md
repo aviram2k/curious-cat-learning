@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.9 - 2026-12-16
+
+- Click the version line to check GitHub for updates immediately. The line
+  highlights on hover and shows a short tooltip, then reports the result of
+  the check beside the version.
+- A manual check can show an update that was deferred earlier. Installation
+  starts with Update and restart after verification and download. Update button
+  labels are centered in both the notice and the update screen.
+- The sign-in screen uses less vertical space so the full form fits in the
+  normal window, including when an update notice is visible.
+
 ## 0.1.8 - 2026-12-16
 
 - Choose a Codex model and reasoning level in Connection and Settings. The app

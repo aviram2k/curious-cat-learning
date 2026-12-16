@@ -83,6 +83,21 @@ namespace Education2k
             Assert(release != null && release.Version == "0.1.10" && service.ShouldNotify(release), "Update comparison is numeric, so patch 10 is newer than patch 9");
             var restored = new UpdateService(app, "0.1.9", fixture, cache, () => time.AddHours(2)); restored.Check(CancellationToken.None).GetAwaiter().GetResult();
             Assert(fixture.Requests.Count == 1, "The once-per-day update check persists across application restarts without a GitHub account");
+            var manualFixture = new UpdateFixture("0.1.9");
+            var manual = new UpdateService(app, "0.1.9", manualFixture, Path.Combine(temp, "manual-update-cache"), () => time);
+            Assert(manual.Check(CancellationToken.None).GetAwaiter().GetResult() == null && manual.LastCheckSucceeded,
+                "A fresh check can confirm that the installed version is up to date");
+            manualFixture.Release = new UpdateFixture("0.1.10").Release;
+            Assert(manual.Check(CancellationToken.None).GetAwaiter().GetResult() == null && manualFixture.Requests.Count == 1,
+                "Publishing a new release does not bypass the background check schedule");
+            var manualRelease = manual.Check(CancellationToken.None, force: true).GetAwaiter().GetResult();
+            Assert(manualRelease != null && manualRelease.Version == "0.1.10" && manual.LastCheckSucceeded && manualFixture.Requests.Count == 2,
+                "Checking manually bypasses today's cached result and discovers the newly published update");
+            manual.Defer(manualRelease);
+            manualFixture.Offline = true;
+            Assert(manual.Check(CancellationToken.None, force: true).GetAwaiter().GetResult().Version == "0.1.10" &&
+                !manual.LastCheckSucceeded && manual.LastCheckError != null && !manual.ShouldNotify(manualRelease),
+                "A failed manual refresh is distinguishable from a successful check and keeps the previous cache and deferral");
             service.Defer(release); Assert(!service.ShouldNotify(release) && !new UpdateService(app, "0.1.9", fixture, cache, () => time.AddHours(1)).ShouldNotify(release), "Later hides this update for a day, including after restarting");
             time = time.AddDays(1).AddMinutes(1); Assert(service.ShouldNotify(release), "A deferred update can be offered again the following day");
             var installed = new UpdateService(app, "0.1.10", fixture, cache, () => time); Assert(installed.Check(CancellationToken.None).GetAwaiter().GetResult() == null, "An installed or older release never appears as an available update");

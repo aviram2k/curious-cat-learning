@@ -192,14 +192,17 @@ namespace Education2k
         {
             DateTime stamp; return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out stamp) && stamp.ToUniversalTime() <= time && time - stamp.ToUniversalTime() < TimeSpan.FromDays(1);
         }
-        public async Task<AppUpdate> Check(CancellationToken cancellation)
+        public async Task<AppUpdate> Check(CancellationToken cancellation, bool force = false)
         {
             await gate.WaitAsync(cancellation).ConfigureAwait(false);
             try
             {
                 var cached = Eligible(Parse(state.ReleaseJson)); DateTime time = now();
-                if (Recent(state.CheckedUtc, time)) return cached;
-                state.CheckedUtc = time.ToString("o"); if (!SaveState()) return cached;
+                LastCheckSucceeded = false;
+                LastCheckError = null;
+                if (!force && Recent(state.CheckedUtc, time)) return cached;
+                state.CheckedUtc = time.ToString("o");
+                if (!SaveState() && !force) return cached;
                 try
                 {
                     using (var memory = new MemoryStream())

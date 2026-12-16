@@ -120,10 +120,7 @@ namespace Education2k
             Language = System.Windows.Markup.XmlLanguage.GetLanguage("he-IL");
             var shell = new Grid();
             shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); shell.RowDefinitions.Add(new RowDefinition()); shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var version = Text(AppInfo.VersionLabel, 12, "#596F76");
-            version.Margin = new Thickness(34, 7, 34, 0); version.HorizontalAlignment = HorizontalAlignment.Left;
-            version.ToolTip = "תאריך ושעת העדכון לפי שעון ישראל";
-            AutomationProperties.SetName(version, AppInfo.VersionLabel); shell.Children.Add(version);
+            shell.Children.Add(CreateVersionCheckRow());
             var layout = new Grid(); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition());
             var header = new Grid { Margin = new Thickness(34, 18, 34, 14) };
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -150,7 +147,7 @@ namespace Education2k
             var connectButton = HeaderButton("חיבור והגדרות", ShowConnection, "כאן בוחרים מודל ורמת חשיבה למבחנים.\nאפשר להתחבר לחשבון ChatGPT\nולבדוק את החיבור ל־Codex."); tools.Children.Add(connectButton);
             Grid.SetColumn(tools, 2); header.Children.Add(tools); layout.Children.Add(header);
             InitializeUpdateBanner(layout);
-            var scroll = new ScrollViewer { Content = body, Padding = new Thickness(32, 12, 32, 30) }; scroller = scroll;
+            var scroll = new ScrollViewer { Content = body }; scroller = scroll;
             ScrollWheelRouting.Enable(scroll);
             body.MaxWidth = 960; body.HorizontalAlignment = HorizontalAlignment.Stretch;
             Grid.SetRow(scroll, 2); layout.Children.Add(scroll);
@@ -223,12 +220,13 @@ namespace Education2k
                 CheckApplicationUpdates(); await CheckConnection();
             };
         }
-        void Page(string title, string subtitle, Action render, bool showHeaderHelp = false)
+        void Page(string title, string subtitle, Action render, bool showHeaderHelp = false, bool compact = false)
         {
             homeScreen = showHeaderHelp; UpdateHeaderHelp(); RefreshUpdateBanner(); updatePageVisible = false;
             wizardVisible = false;
             printVisible = false;
             currentPage = render; inQuestion = false; notice.Visibility = Visibility.Collapsed; body.Children.Clear();
+            scroller.Padding = new Thickness(32, 12, 32, compact ? 10 : 30);
             scroller.ScrollToTop();
             body.Children.Add(Text(title, 32)); body.Children.Add(Text(subtitle, 17, "#596F76")); Gap(body);
         }
@@ -277,21 +275,25 @@ namespace Education2k
         }
         void ShowLogin()
         {
-            Page("נעים ללמוד יחד", "לפני שמתחילים, איך קוראים לך?", ShowLogin, true);
+            Page("נעים ללמוד יחד", "לפני שמתחילים, איך קוראים לך?", ShowLogin, true, compact: true);
             var p = Panel(); p.MaxWidth = 560; p.HorizontalAlignment = HorizontalAlignment.Stretch;
-            var logo = new Image { Source = appLogo, Width = 144, Height = 144, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
-                FlowDirection = FlowDirection.LeftToRight, Margin = new Thickness(0, 0, 0, 12), IsHitTestVisible = false };
+            var logo = new Image { Source = appLogo, Width = 124, Height = 124, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center,
+                FlowDirection = FlowDirection.LeftToRight, Margin = new Thickness(0, 0, 0, 8), IsHitTestVisible = false };
             RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
             LogoAnimation.Attach(logo);
             AutomationProperties.SetName(logo, "לוגו " + AppInfo.Name + " — חתול עם משקפיים קורא ספר"); p.Children.Add(logo);
-            var first = Inputs.Hebrew(); first.Margin = new Thickness(0, 0, 0, 10); first.MaxLength = 45;
-            var last = Inputs.Hebrew(); last.Margin = new Thickness(0, 0, 0, 14); last.MaxLength = 45;
+            var first = Inputs.Hebrew(); first.Margin = new Thickness(0, 0, 0, 8); first.MaxLength = 45;
+            var last = Inputs.Hebrew(); last.Margin = new Thickness(0, 0, 0, 10); last.MaxLength = 45;
             AutomationProperties.SetName(first, "שם פרטי"); AutomationProperties.SetName(last, "שם משפחה");
-            p.Children.Add(Text("שם פרטי", 16)); p.Children.Add(first); p.Children.Add(Text("שם משפחה", 16)); p.Children.Add(last);
+            var firstLabel = Text("שם פרטי", 16); firstLabel.Margin = new Thickness(0, 0, 0, 4);
+            var lastLabel = Text("שם משפחה", 16); lastLabel.Margin = firstLabel.Margin;
+            p.Children.Add(firstLabel); p.Children.Add(first); p.Children.Add(lastLabel); p.Children.Add(last);
             Action login = delegate { try { student = store.Login(first.Text, last.Text); identity.Text = "שלום, " + student.FullName; historyButton.IsEnabled = true; attempt = null; ShowModes(); } catch (Exception e) { Error(e); } };
             var next = Button("המשך", login, true); next.IsDefault = true; p.Children.Add(next);
-            p.Children.Add(Text("ההתקדמות תישמר בשם הזה גם בפעם הבאה.", 14, "#596F76"));
-            var loginCard = Card(p); loginCard.Padding = new Thickness(18); body.Children.Add(loginCard);
+            var note = Text("ההתקדמות תישמר בשם הזה גם בפעם הבאה.", 14, "#596F76"); note.Margin = new Thickness(0);
+            p.Children.Add(note);
+            var loginCard = Card(p); loginCard.Padding = new Thickness(18, 14, 18, 14); loginCard.Margin = new Thickness(0);
+            body.Children.Add(loginCard);
             Dispatcher.BeginInvoke(new Action(delegate { first.Focus(); }), DispatcherPriority.Input);
         }
         void ShowModes()

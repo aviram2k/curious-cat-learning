@@ -56,6 +56,34 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <Style x:Key="VersionCheckButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#446760"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="VersionSurface" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="VersionSurface" Property="Background" Value="#E5F3EB"/>
+              <Setter TargetName="VersionSurface" Property="Effect">
+                <Setter.Value><DropShadowEffect Color="#76B39A" BlurRadius="7" ShadowDepth="0" Opacity="0.32"/></Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="VersionSurface" Property="BorderBrush" Value="#588B7B"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="VersionSurface" Property="Opacity" Value="0.65"/>
+              <Setter TargetName="VersionSurface" Property="Effect" Value="{x:Null}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="TextBox">
     <Setter Property="FlowDirection" Value="RightToLeft"/>
     <Setter Property="FontSize" Value="18"/>
