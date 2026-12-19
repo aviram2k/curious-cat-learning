@@ -69,6 +69,10 @@
 
 ## Local validation
 
+- Keep builds, tests, packaging, and release cleanup local. Use GitHub Actions
+  for this project only when a task requires a capability that the local
+  workflow cannot provide. Explain that requirement to the owner before use.
+- Continue distributing verified Windows packages through GitHub Releases.
 - Run `./build.ps1 -Test` for application changes that need build/test validation.
 - Automated tests use synthetic temporary data and do not require Codex calls.
 - Optional tests against local school materials may be absent in a clean clone.
