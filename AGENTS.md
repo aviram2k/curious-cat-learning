@@ -11,6 +11,9 @@
   timestamp, compile, test, audit privacy, commit, push, tag, and publish a GitHub
   Release with the clean Windows package and its checksum. Do not ask for the
   same approval again during that release. Report any actual blocker.
+- When the owner approves a commit and push for a new app version intended for
+  distribution, follow the complete release checklist, including GitHub Releases.
+  The app discovers updates from the published release and its verified package.
 - An approval covers one publication only. Earlier approvals do not authorize
   later uploads. Requests to change code, fix issues, build, or test are not
   permission to publish.

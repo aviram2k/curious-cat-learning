@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.12 - 2026-12-19
+
+- Keep builds, tests, packaging, and release cleanup local by default.
+- Publish the verified Windows package through GitHub Releases for app updates.
+
 ## 0.1.11 - 2026-12-16
 
 - Clean up release build copies, extracted packages and superseded local ZIPs
